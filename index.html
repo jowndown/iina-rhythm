@@ -298,7 +298,7 @@
               <div>♪ ノーツが <b>4つのレーン</b> を 上から 落ちてくるよ</div>
               <div>♪ レーン下の <b>丸いターゲット</b> に 重なった瞬間に、そのレーンを タップ！</div>
               <div>♪ PCでは <b>D F J K</b> キー（矢印キーでもOK）</div>
-              <div>♪ うまく たたくと <b>メロディが 鳴る</b>よ。きみが えんそう！</div>
+              <div>♪ タップすると <b>たいこの 音</b>が 鳴るよ。曲に あわせて たたこう</div>
               <div>♪ コンボを つなぐと なかまが ふえるよ</div>
               <div>♪ みんな たまに <b>でんぐり返り</b> するよ</div>
             </div>
@@ -1068,9 +1068,8 @@
           if (full) ev(b0 + 3.5, function (t) { kick(t); });
         }
       });
-      /* melody events are tagged: during play the player's taps sound the melody instead (keysounds) */
       song.melody.forEach(function (me) {
-        events.push({ beat: me.beat, mel: true, fn: function (t) { melodyTone(midiHz(me.midi), t, me.dur); } });
+        ev(me.beat, function (t) { melodyTone(midiHz(me.midi), t, me.dur); });
       });
       events.sort(function (a, b) { return a.beat - b.beat; });
       return events;
@@ -1078,7 +1077,6 @@
 
     /* scheduler */
     var schedTimer = null, schedIdx = 0, startTime = 0;
-    var melodyMuted = false; /* true while playing a built-in song: the melody is played by the player's hits */
     function startScheduler(loop) {
       stopScheduler();
       schedIdx = 0;
@@ -1093,7 +1091,7 @@
           var e = musicEvents[schedIdx];
           var t = startTime + e.beat * SPB;
           if (t > ahead) break;
-          if (t >= actx.currentTime - 0.05 && !(e.mel && melodyMuted)) e.fn(t);
+          if (t >= actx.currentTime - 0.05) e.fn(t);
           schedIdx++;
         }
       }, 40);
@@ -1109,24 +1107,54 @@
     }
 
     /* ---------- SFX ---------- */
-    function sfxHit(perfect) {
+    /* tap = drum. The song keeps playing by itself; every press answers with a drum sound.
+       inner lanes (1, 2): low "don"   outer lanes (0, 3): sharp "ka"   level: 1 = normal */
+    function sfxDrum(lane, level) {
+      if (!actx) return;
+      var t = actx.currentTime, o, g, src, f;
+      if (lane === 1 || lane === 2) {
+        o = actx.createOscillator(); g = actx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(lane === 1 ? 185 : 205, t);
+        o.frequency.exponentialRampToValueAtTime(62, t + 0.13);
+        g.gain.setValueAtTime(0.55 * level, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
+        o.connect(g); g.connect(sfxGain);
+        o.start(t); o.stop(t + 0.27);
+        src = actx.createBufferSource(); src.buffer = noiseBuf;
+        f = actx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+        g = actx.createGain();
+        g.gain.setValueAtTime(0.16 * level, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.05);
+        src.connect(f); f.connect(g); g.connect(sfxGain);
+        src.start(t); src.stop(t + 0.07);
+      } else {
+        src = actx.createBufferSource(); src.buffer = noiseBuf;
+        f = actx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = lane === 0 ? 2300 : 2900; f.Q.value = 3.2;
+        g = actx.createGain();
+        g.gain.setValueAtTime(0.5 * level, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.075);
+        src.connect(f); f.connect(g); g.connect(sfxGain);
+        src.start(t); src.stop(t + 0.09);
+        o = actx.createOscillator(); g = actx.createGain();
+        o.type = "triangle"; o.frequency.value = lane === 0 ? 820 : 980;
+        g.gain.setValueAtTime(0.12 * level, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.04);
+        o.connect(g); g.connect(sfxGain);
+        o.start(t); o.stop(t + 0.06);
+      }
+    }
+    /* PERFECT: a short unpitched shimmer on top of the drum (no pitch, so it never clashes with the song) */
+    function sfxSparkle() {
       if (!actx) return;
       var t = actx.currentTime;
-      pluck(sfxGain, perfect ? 1318.5 : 987.8, t, 0.16, perfect ? 0.20 : 0.13, "sine");
-      if (perfect) pluck(sfxGain, 1975.5, t + 0.03, 0.14, 0.08, "sine");
-    }
-    /* keysound: the note you hit sounds the melody right now, with a little click for bite */
-    function sfxKeysound(midi, durBeats, best) {
-      if (!actx) return;
-      var t = actx.currentTime;
-      melodyTone(midiHz(midi), t, durBeats, 1.2);
-      noiseHit(t, 0.03, 0.045, 5200, 0.7, "highpass");
-      if (best) pluck(sfxGain, midiHz(midi) * 4, t, 0.12, 0.03, "sine");
-    }
-    /* tap with no note nearby: a small dry tick so every press still answers */
-    function sfxTap() {
-      if (!actx) return;
-      noiseHit(actx.currentTime, 0.025, 0.03, 3200, 0.9, "highpass");
+      var src = actx.createBufferSource(); src.buffer = noiseBuf;
+      var f = actx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 8500;
+      var g = actx.createGain();
+      g.gain.setValueAtTime(0.09, t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.07);
+      src.connect(f); f.connect(g); g.connect(sfxGain);
+      src.start(t); src.stop(t + 0.09);
     }
     function sfxMiss() {
       if (!actx) return;
@@ -1430,7 +1458,6 @@
       initAudio();
       if (actx.state === "suspended" && !document.hidden) actx.resume();
       stopCustomSource();
-      melodyMuted = false;
       startTime = actx.currentTime + 0.3;
       fadeMusic(TITLE_BGM_VOL, startTime);
       startScheduler(true);
@@ -1479,7 +1506,6 @@
       stopScheduler();
       stopCustomSource();
       titleBgm = false;
-      melodyMuted = gameMode !== "custom"; /* built-in songs: the player's hits play the melody */
       score = 0; combo = 0; maxCombo = 0; nPerfect = 0; nGreat = 0; nGood = 0; nMiss = 0;
       joined = { rabbit: false, bird: false, kid: true }; /* kids are cast members from the start */
       finaleDone = false; lastBeatIdx = -1; lastMilestone = 0;
@@ -1562,8 +1588,7 @@
       burstFx(note.lane, kind);
       scoreEl.textContent = score.toLocaleString();
       comboEl.textContent = combo;
-      if (gameMode !== "custom" && note.midi) sfxKeysound(note.midi, note.dur, kind === "perfect");
-      else sfxHit(kind !== "good");
+      if (kind === "perfect") sfxSparkle();
       checkJoins();
     }
     function applyMiss(note) {
@@ -1578,6 +1603,7 @@
       if (state !== "playing") return;
       pressFx(lane);
       beamFx(lane);
+      sfxDrum(lane, 1);
       var t = songTime();
       var best = null, bd = Infinity;
       for (var i = 0; i < chart.length; i++) {
@@ -1592,7 +1618,6 @@
         applyJudge(best, ad <= PERFECT_W ? "perfect" : ad <= GREAT_W ? "great" : "good", bd);
       } else {
         pulseTarget(lane);
-        sfxTap();
       }
     }
     function checkJoins() {
