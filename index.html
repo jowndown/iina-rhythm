@@ -265,7 +265,7 @@
             </div>
             <div class="songList" id="songList" role="radiogroup" aria-label="曲をえらぶ"></div>
             <button class="bigBtn" id="btnStart" type="button">▶ この曲で遊ぶ</button>
-            <p class="note-line" style="margin-top:8px">内蔵のオリジナル曲から えらべます（どれも 約75〜80秒）</p>
+            <p class="note-line" style="margin-top:8px">内蔵のオリジナル曲から えらべます（どれも 約75〜80秒）<br>画面に ふれると、えらんだ曲が BGM で ながれます</p>
             <div class="modeDivider">または</div>
             <input type="file" id="fileInput" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.flac" class="hidden" />
             <button class="fileBtn" id="btnPickFile" type="button">♪ 曲ファイルを選んで遊ぶ</button>
@@ -740,9 +740,15 @@
     function initAudio() {
       if (actx) return;
       var AC = window.AudioContext || window.webkitAudioContext;
+      /* iPhone / iPad: without this, WebAudio is silenced by the mute switch (マナーモード) */
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
       actx = new AC();
-      masterGain = actx.createGain(); masterGain.gain.value = 0.9;
-      masterGain.connect(actx.destination);
+      masterGain = actx.createGain(); masterGain.gain.value = soundOn ? 0.9 : 0;
+      /* limiter so the louder music bus can never clip */
+      var limiter = actx.createDynamicsCompressor();
+      limiter.threshold.value = -8; limiter.knee.value = 6; limiter.ratio.value = 12;
+      limiter.attack.value = 0.003; limiter.release.value = 0.2;
+      masterGain.connect(limiter); limiter.connect(actx.destination);
       musicGain = actx.createGain(); musicGain.gain.value = 1; musicGain.connect(masterGain);
       sfxGain = actx.createGain(); sfxGain.gain.value = 1; sfxGain.connect(masterGain);
       var len = actx.sampleRate * 0.5;
@@ -878,12 +884,17 @@
 
     /* scheduler */
     var schedTimer = null, schedIdx = 0, startTime = 0;
-    function startScheduler() {
+    function startScheduler(loop) {
+      stopScheduler();
       schedIdx = 0;
       schedTimer = setInterval(function () {
         if (!actx) return;
         var ahead = actx.currentTime + 0.18;
-        while (schedIdx < musicEvents.length) {
+        while (true) {
+          if (schedIdx >= musicEvents.length) {
+            if (!loop) break;
+            schedIdx = 0; startTime += TOTAL_SEC; /* title BGM: wrap around to the top of the song */
+          }
           var e = musicEvents[schedIdx];
           var t = startTime + e.beat * SPB;
           if (t > ahead) break;
@@ -893,6 +904,14 @@
       }, 40);
     }
     function stopScheduler() { if (schedTimer) { clearInterval(schedTimer); schedTimer = null; } }
+    /* fade out whatever is still ringing, then bring the music bus back to `level` right at time `at` */
+    function fadeMusic(level, at) {
+      var g = musicGain.gain, now = actx.currentTime;
+      g.cancelScheduledValues(now);
+      g.setTargetAtTime(0, now, 0.03);
+      g.setValueAtTime(0.0001, at - 0.05);
+      g.linearRampToValueAtTime(level, at);
+    }
 
     /* ---------- SFX ---------- */
     function sfxHit(perfect) {
@@ -1129,11 +1148,28 @@
     var finaleDone = false, lastBeatIdx = -1, lastMilestone = 0;
     var danceClock = 0;  /* free-running beat clock for title/result */
 
+    var titleBgm = false; /* true while the selected song is looping on the title screen */
+    /* music bus levels: the synth songs are quiet on their own, so they are boosted; a picked file plays as is */
+    var SYNTH_VOL = 1.7, TITLE_BGM_VOL = 1.0;
     function songTime() { return actx ? actx.currentTime - startTime : 0; }
     function songDuration() { return gameMode === "custom" ? customDuration : TOTAL_SEC; }
     function beatFloat() {
       if (state === "playing" || state === "paused") return Math.max(0, songTime()) / (gameMode === "custom" ? customSPB : SPB);
+      if (titleBgm && state === "title" && actx) return songTime() / SPB; /* dance in time with the title BGM */
       return danceClock / SPB;
+    }
+
+    /* title BGM: loop the selected built-in song, a little quieter than in play.
+       Browsers only allow sound after a user gesture, so this is first called from one. */
+    function startTitleBgm() {
+      if (state !== "title") return;
+      initAudio();
+      if (actx.state === "suspended" && !document.hidden) actx.resume();
+      stopCustomSource();
+      startTime = actx.currentTime + 0.3;
+      fadeMusic(TITLE_BGM_VOL, startTime);
+      startScheduler(true);
+      titleBgm = true;
     }
 
     function buildChart() {
@@ -1167,6 +1203,7 @@
       if (actx.state === "suspended") actx.resume();
       stopScheduler();
       stopCustomSource();
+      titleBgm = false;
       score = 0; combo = 0; maxCombo = 0; nPerfect = 0; nGood = 0; nMiss = 0;
       joined = { rabbit: false, bird: false, kid: true }; /* kids are cast members from the start */
       finaleDone = false; lastBeatIdx = -1; lastMilestone = 0;
@@ -1179,6 +1216,7 @@
       hudEl.classList.remove("hidden");
       state = "playing";
       startTime = actx.currentTime + 0.7;
+      fadeMusic(gameMode === "custom" ? 1 : SYNTH_VOL, startTime);
       if (gameMode === "custom") {
         customSource = actx.createBufferSource();
         customSource.buffer = customBuffer;
@@ -1225,6 +1263,7 @@
       $("panelResult").classList.add("hidden");
       $("panelTitle").classList.remove("hidden");
       setCast(["bear", "bear", "rabbit", "rabbit", "bird", "bird", "kid1", "kid2"]);
+      startTitleBgm();
     }
 
     /* ---------- judging ---------- */
@@ -1444,6 +1483,7 @@
         b.addEventListener("click", function () {
           if (state !== "title") return;
           selectSong(i); mark();
+          startTitleBgm(); /* preview the picked song */
           try { localStorage.setItem("iinaRhythmSong", s.id); } catch (e) {}
         });
         box.appendChild(b); btns.push(b);
@@ -1477,7 +1517,12 @@
       this.textContent = soundOn ? "おと ON" : "おと OFF";
       if (masterGain) masterGain.gain.value = soundOn ? 0.9 : 0;
     });
+    /* start the title BGM on the first user gesture (autoplay is blocked before that) */
+    ["pointerup", "click", "keydown"].forEach(function (type) {
+      document.addEventListener(type, function () { if (state === "title" && !titleBgm) startTitleBgm(); });
+    });
     document.addEventListener("visibilitychange", function () {
+      if (state === "title" && titleBgm && actx) { if (document.hidden) actx.suspend(); else actx.resume(); }
       if (document.hidden && state === "playing" && actx) {
         state = "paused";
         actx.suspend();
