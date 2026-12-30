@@ -75,7 +75,8 @@
       #progressBar{ height:100%; width:0%; background:linear-gradient(90deg,var(--teal),var(--amber)); }
 
       /* lanes (DDR style: 4 lanes, notes fall from top to bottom) */
-      #lane{ position:absolute; left:0; right:0; top:10%; height:70%; min-height:200px; }
+      /* the lane fills everything between the HUD and the stage, so notes get the longest possible run */
+      #lane{ position:absolute; left:0; right:0; top:66px; bottom:6px; min-height:200px; }
       #laneCols{ position:relative; width:min(94vw,520px); height:100%; margin:0 auto;
         display:flex; background:rgba(8,26,32,.45); border:1px solid rgba(255,255,255,.10);
         border-radius:10px; overflow:hidden; }
@@ -232,8 +233,20 @@
       .dancer svg.flip{ transform:scaleX(-1); }
 
       .hidden{ display:none !important; }
+      /* wide screens: the HUD sits beside the lanes, so the lanes can start at the very top */
+      @media (min-width:1000px){ #lane{ top:10px; } }
+      /* short landscape screens (phones held sideways): slimmer lanes beside a compact HUD, and a lower stage */
+      @media (orientation:landscape) and (max-height:520px){
+        #lane{ top:8px; bottom:4px; min-height:0; }
+        #laneCols{ width:min(94vw,440px); }
+        #hud{ gap:6px; padding:8px; }
+        #hud .box{ min-width:76px; padding:4px 9px; }
+        #hud .value{ font-size:18px; }
+        .hudBtn{ padding:6px 10px; font-size:12px; min-height:34px; }
+        #stage{ height:24dvh; min-height:88px; }
+        .dancer{ width:clamp(48px,14vmin,112px); }
+      }
       @media (orientation:portrait){
-        #lane{ top:9%; height:74%; }
         .target{ width:56px; height:56px; bottom:38px; }
         .target .dot{ width:23px; height:23px; }
         .note{ width:46px; height:46px; margin:-23px 0 0 -23px; font-size:19px; }
