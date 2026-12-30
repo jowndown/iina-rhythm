@@ -368,23 +368,31 @@
       Em: { bass: 40, tones: [59, 64, 67] },
       D:  { bass: 50, tones: [57, 62, 66] },
       Bm: { bass: 47, tones: [59, 62, 66] },
-      A:  { bass: 45, tones: [57, 61, 64] }
+      A:  { bass: 45, tones: [57, 61, 64] },
+      Bb: { bass: 46, tones: [58, 62, 65] },
+      E:  { bass: 40, tones: [56, 59, 64] },
+      G7: { bass: 43, tones: [59, 62, 65] },
+      C7: { bass: 48, tones: [58, 60, 64] },
+      D7: { bass: 50, tones: [57, 60, 66] }
     };
 
-    /* 内蔵曲リスト。曲を足すときは SONGS に1件追加するだけでよい。
+    /* 内蔵曲リスト。曲を足すときは SONGS に1件追加し、必要なら ARR に伴奏を1つ足す。
+       曲どうしが似て聞こえないよう、曲ごとに ジャンル・テンポ・音階・メロディ楽器・伴奏 を変えてある。
        prog      : 1小節ごとのコード名（CHORDS のキー）。小節数 = 曲の長さ
        mel       : 1小節ごとのメロディ。"音名:拍数" を空白区切り（R = 休符）、null = メロディなし
-                   メロディの音がそのまま譜面のノーツになる
+                   拍数は 2/3 のような分数も可（スウィング用）。メロディの音がそのまま譜面のノーツになる
        chorusBar : この小節からリズム隊がにぎやかになる
        finaleBar : この小節でなかまが全員そろう
-       style     : melWave/melVol = メロディの音色, comp = pick|arp|stab|none（伴奏）, drums = soft|brush|bounce|march|run|chip,
-                   bass = chip（省略可。ピコピコ系：三角波で1拍ごとにルートとオクターブ上を交互に刻む）
+       arr       : 伴奏の種類（ARR のキー）
+       style     : melInst = メロディ楽器（INST のキー）, melVol = 音量, echo = やまびこの量（省略可）,
+                   tap = タップ音の種類（TAP_KITS のキー）
        laneSplit : 省略可。レーン分けの音高しきい値（省略時はノーツ数が均等になるよう自動で4分割） */
     var SONGS = [
       {
+        /* フォーク: アコースティックな指弾き。ハ長調 */
         id: "mori", title: "もりの さんぽ", level: "★☆☆ やさしい", bpm: 100,
-        chorusBar: 18, finaleBar: 26,
-        style: { melWave: "triangle", melVol: 0.20, comp: "pick", drums: "soft" },
+        chorusBar: 18, finaleBar: 26, arr: "folk",
+        style: { melInst: "pluck", melVol: 0.20, tap: "wood" },
         laneSplit: [74, 77, 79], /* B4 C5 D5 | E5 F5 | G5 | A5 B5 C6 */
         /* 34 bars: intro2 / A8 / B8 / chorus8 / finale8 */
         prog: [
@@ -432,155 +440,142 @@
         ]
       },
       {
-        id: "hoshi", title: "ほしぞら こもりうた", level: "★☆☆ ゆったり", bpm: 84,
-        chorusBar: 10, finaleBar: 18,
-        style: { melWave: "sine", melVol: 0.24, comp: "arp", drums: "brush" },
-        /* 26 bars: intro2 / A8 / B8 / A'8 */
+        /* オルゴールの子守歌: ヘ長調の五音音階、ゆったり揺れるリズム、ドラムなし、やまびこ付き
+           22 bars: intro2 / A8 / B4 / A'8 */
+        id: "hoshi", title: "ほしぞら こもりうた", level: "★☆☆ ゆったり", bpm: 72,
+        chorusBar: 10, finaleBar: 14, arr: "musicbox",
+        style: { melInst: "musicbox", melVol: 0.20, echo: 0.42, tap: "chime" },
         prog: [
-          "Am","Am",
-          "Am","F","C","G","Am","F","G","C",
-          "F","C","Dm","G","F","Em","Dm","G",
-          "Am","F","C","G","F","G","C","C"
+          "F","F",
+          "F","Dm","Bb","C","F","Dm","Bb","F",
+          "Bb","F","Bb","C",
+          "F","Dm","Bb","C","F","Bb","C","F"
         ],
         mel: [
           null,
-          "E5:2 A5:2",
-          "E5:2 A5:2",
-          "G5:1 F5:1 C5:2",
-          "E5:2 G5:1 E5:1",
-          "D5:3 B4:1",
-          "C5:1 E5:1 A5:2",
-          "A5:1 G5:1 F5:2",
-          "G5:1 F5:1 D5:1 B4:1",
-          "C5:4",
-          "A5:2 C6:2",
-          "G5:1 E5:1 G5:2",
-          "F5:1 A5:1 F5:1 D5:1",
-          "D5:2 G5:2",
-          "A5:2 C6:1 A5:1",
-          "G5:1 B5:1 G5:2",
-          "F5:1 E5:1 D5:1 F5:1",
-          "G5:2 B4:2",
-          "E5:1 A5:1 C6:2",
-          "A5:1 F5:1 C5:2",
-          "E5:1 G5:1 C6:1 G5:1",
-          "D5:2 B4:2",
-          "A5:1 G5:1 F5:2",
-          "G5:1 F5:1 D5:2",
-          "E5:1 G5:1 E5:1 C5:1",
-          "C5:4"
+          "A5:2 F5:2",
+          "A5:1.5 G5:.5 F5:2",
+          "D5:1.5 F5:.5 A5:2",
+          "G5:1.5 F5:.5 D5:1 F5:1",
+          "G5:2 C5:2",
+          "A5:1.5 G5:.5 F5:1 A5:1",
+          "C6:1.5 A5:.5 F5:2",
+          "D6:1 C6:1 A5:1 G5:1",
+          "F5:3 R:1",
+          "D6:2 C6:1 A5:1",
+          "C6:1.5 A5:.5 F5:2",
+          "D5:1 F5:1 G5:1 A5:1",
+          "G5:1.5 A5:.5 C6:2",
+          "A5:1.5 G5:.5 F5:2",
+          "D5:1.5 F5:.5 A5:2",
+          "G5:1 A5:1 C6:1 D6:1",
+          "C6:2 G5:2",
+          "A5:1.5 G5:.5 F5:1 C5:1",
+          "D5:1.5 F5:.5 G5:2",
+          "G5:1 C6:1 A5:1 G5:1",
+          "F5:4"
         ]
       },
       (function () {
-        /* 42 bars: intro2 / A8 / A'8 / B8 / chorus8 / finale8 */
-        var chorusHead = [
-          "B5:.5 B5:.5 D6:1 B5:1 G5:1",
-          "A5:.5 A5:.5 F#5:1 D5:2",
-          "G5:.5 G5:.5 B5:1 G5:1 E5:1",
-          "E5:1 G5:1 C6:2"
-        ];
+        /* スウィングのブルース: ト調の12小節ブルース、はねるリズム（3連）、ウォーキングベース、マリンバ
+           40 bars: intro2 / head12 / call&response12 / head'12 / ending2 */
+        var blues = ["G7","G7","G7","G7","C7","C7","G7","G7","D7","C7","G7","D7"];
+        var h1 = "G5:2/3 B5:1/3 D6:1 B5:2/3 G5:1/3 R:1";
+        var h5 = "C5:2/3 E5:1/3 G5:1 E5:2/3 C5:1/3 R:1";
+        var h6 = "A#5:1 G5:2/3 E5:1/3 C5:2";
+        var h9 = "A5:2/3 F#5:1/3 D5:1 F#5:2/3 A5:1/3 C6:1";
+        var h10 = "G5:2/3 E5:1/3 C5:1 E5:2/3 G5:1/3 A#5:1";
+        var h11 = "B5:2/3 G5:1/3 D5:2/3 G5:1/3 B5:1 G5:1";
+        var v1 = "D6:1 R:1 D6:2/3 B5:1/3 G5:1";
         return {
           id: "ohisama", title: "おひさま スキップ", level: "★★☆ ふつう", bpm: 126,
-          chorusBar: 26, finaleBar: 34,
-          style: { melWave: "triangle", melVol: 0.19, comp: "stab", drums: "bounce" },
-          prog: [
-            "G","G",
-            "G","Em","C","D","G","Em","C","D",
-            "G","Em","C","D","G","Em","C","D",
-            "Em","C","G","D","Em","C","Am","D",
-            "G","D","Em","C","G","D","C","D",
-            "G","D","Em","C","C","D","G","G"
-          ],
+          chorusBar: 14, finaleBar: 26, arr: "swing",
+          style: { melInst: "marimba", melVol: 0.26, tap: "brush" },
+          prog: ["G7","G7"].concat(blues, blues, blues.slice(0, 11), ["G7","G7","G7"]),
           mel: [
             null,
             "D5:1 R:1 G5:1 R:1",
-            "B4:1 D5:1 G5:1 D5:1",
-            "E5:1.5 D5:.5 B4:2",
-            "C5:1 E5:1 G5:1 E5:1",
-            "F#5:1 E5:1 D5:2",
-            "B4:1 D5:1 G5:1 B5:1",
-            "A5:1 G5:1 E5:2",
-            "E5:.5 G5:.5 E5:1 C5:1 E5:1",
-            "D5:2 A5:2",
-            "G5:1 D5:.5 D5:.5 B4:1 D5:1",
-            "E5:1 G5:1 B5:2",
-            "C6:1 B5:.5 A5:.5 G5:1 E5:1",
-            "F#5:1 A5:1 D5:2",
-            "G5:1 D5:.5 D5:.5 B4:1 D5:1",
-            "E5:1 G5:1 B5:1 G5:1",
-            "A5:.5 G5:.5 E5:1 C5:1 E5:1",
-            "D5:1 F#5:1 A5:2",
-            "B5:2 G5:1 E5:1",
-            "C6:1.5 B5:.5 G5:2",
-            "B5:1 G5:1 D5:1 G5:1",
-            "A5:2 F#5:2",
-            "B5:1 G5:.5 E5:.5 G5:1 B5:1",
-            "C6:1 G5:1 E5:2",
-            "A5:.5 B5:.5 C6:1 A5:1 E5:1",
-            "D5:1 F#5:1 A5:1 C6:1"
-          ].concat(chorusHead, [
-            "B5:.5 B5:.5 D6:1 B5:1 G5:1",
-            "A5:1 F#5:.5 A5:.5 D6:2",
-            "C6:1 B5:.5 A5:.5 G5:1 E5:1",
-            "F#5:1 A5:1 D5:2"
-          ], chorusHead, [
-            "E5:.5 G5:.5 C6:1 G5:1 E5:1",
-            "F#5:.5 A5:.5 D6:1 A5:1 F#5:1",
-            "G5:1 B5:1 D6:2",
+            h1,
+            "E5:2/3 G5:1/3 A#5:2/3 B5:1/3 G5:2",
+            h1,
+            "F5:1 E5:2/3 D5:1/3 B4:2",
+            h5, h6,
+            h1,
+            "D6:1 B5:2/3 G5:1/3 D5:2",
+            h9, h10, h11,
+            "A5:1 F#5:1 D5:1 R:1",
+
+            v1,
+            "R:1 A#5:2/3 B5:1/3 D6:1 B5:1",
+            v1,
+            "R:1 F5:2/3 E5:1/3 D5:1 G5:1",
+            "E5:1 R:1 E5:2/3 G5:1/3 C6:1",
+            "R:1 A#5:2/3 G5:1/3 E5:1 C5:1",
+            v1,
+            "R:1 B5:2/3 D6:1/3 B5:2/3 G5:1/3 D5:1",
+            "F#5:2/3 A5:1/3 C6:1 A5:2/3 F#5:1/3 D5:1",
+            "E5:2/3 G5:1/3 A#5:1 G5:2/3 E5:1/3 C5:1",
+            "G5:2/3 A#5:1/3 B5:2/3 D6:1/3 B5:1 G5:1",
+            "D5:2/3 F#5:1/3 A5:2/3 C6:1/3 D6:1 R:1",
+
+            h1,
+            "E5:2/3 G5:1/3 A#5:2/3 B5:1/3 G5:2",
+            h1,
+            "F5:2/3 E5:1/3 D5:2/3 B4:1/3 D5:2/3 E5:1/3 G5:1",
+            h5, h6,
+            h1,
+            "D6:2/3 B5:1/3 G5:2/3 B5:1/3 D6:2/3 B5:1/3 G5:1",
+            h9, h10, h11,
+            "G5:2/3 B5:1/3 D6:1 G5:2",
+            "D6:2/3 B5:1/3 G5:2/3 E5:1/3 D5:1 B4:1",
             "G5:4"
-          ])
+          ]
         };
       })(),
       (function () {
-        /* 44 bars: intro2 / A8 / B8 / C8 / A8 / C'8 / ending2 */
-        var progA = ["D","D","G","A","D","Bm","G","A"];
-        var progB = ["Bm","G","D","A","Bm","G","Em","A"];
-        var progC = ["D","A","Bm","G","D","A","G","A"];
-        var melA = [
-          "D5:.5 D5:.5 F#5:1 A5:1 F#5:1",
-          "D5:.5 E5:.5 F#5:1 D5:2",
-          "G5:.5 G5:.5 B5:1 G5:1 E5:1",
-          "A5:1 E5:.5 E5:.5 C#5:2",
-          "D5:.5 D5:.5 F#5:1 A5:1 D6:1",
-          "B5:1 A5:.5 F#5:.5 D5:2",
-          "G5:.5 A5:.5 B5:.5 G5:.5 E5:1 G5:1",
-          "A5:1 C#6:1 A5:2"
+        /* ブラスバンドの行進曲: ニ長調、付点のリズム（タッカ）、チューバのブンチャ、小太鼓
+           38 bars: intro2 / A8 / A'8 / trio8（やわらかい中間部）/ A8 / coda4 */
+        var progA = ["D","D","A","A","D","G","A","D"];
+        var melA6 = [
+          "D5:.75 D5:.25 F#5:1 A5:1 D6:1",
+          "A5:.75 A5:.25 F#5:1 D5:2",
+          "E5:.75 E5:.25 A5:1 C#6:2",
+          "B5:.75 A5:.25 G5:1 E5:2",
+          "D5:.75 D5:.25 F#5:1 A5:1 D6:1",
+          "B5:.75 B5:.25 D6:1 B5:1 G5:1"
         ];
-        var melB = [
-          "B5:1 F#5:.5 F#5:.5 D5:1 F#5:1",
-          "G5:1 B5:1 D6:2",
-          "A5:.5 F#5:.5 D5:1 F#5:1 A5:1",
-          "E5:1 A5:1 C#6:2",
-          "B5:.5 B5:.5 F#5:1 B5:1 D6:1",
-          "D6:.5 B5:.5 G5:1 B5:2",
-          "G5:.5 E5:.5 G5:.5 B5:.5 G5:1 E5:1",
-          "E5:.5 A5:.5 C#6:1 E5:1 A5:1"
-        ];
-        var melC = [
-          "F#5:.5 A5:.5 D6:1 A5:.5 F#5:.5 A5:1",
-          "E5:.5 A5:.5 C#6:1 A5:2",
-          "D5:.5 F#5:.5 B5:1 F#5:.5 D5:.5 F#5:1",
-          "G5:.5 B5:.5 D6:.5 B5:.5 G5:2",
-          "F#5:.5 A5:.5 D6:1 A5:.5 F#5:.5 D6:1",
-          "C#6:1 A5:.5 E5:.5 A5:2",
-          "B5:.5 G5:.5 B5:.5 D6:.5 B5:1 G5:1"
-        ];
+        var endA = ["A5:.5 B5:.5 C#6:1 E5:1 A5:1", "D6:2 D5:1 R:1"];
         return {
-          id: "kakekko", title: "かけっこ マーチ", level: "★★★ むずかしい", bpm: 144,
-          chorusBar: 18, finaleBar: 34,
-          style: { melWave: "square", melVol: 0.085, comp: "stab", drums: "march" },
-          prog: ["D","D"].concat(progA, progB, progC, progA, progC, ["D","D"]),
+          id: "kakekko", title: "かけっこ マーチ", level: "★★☆ ふつう", bpm: 120,
+          chorusBar: 10, finaleBar: 26, arr: "march",
+          style: { melInst: "brass", melVol: 0.15, tap: "band" },
+          prog: ["D","D"].concat(progA, progA, ["G","D","G","D","Em","A","D","A"], progA, ["D","A","D","D"]),
           mel: [null, "D5:1 R:1 A5:1 R:1"].concat(
-            melA, melB,
-            melC, ["A5:.5 A5:.5 C#6:1 E5:1 A5:1"],
-            melA,
-            melC, ["A5:.5 B5:.5 C#6:1 A5:1 C#6:1"],
-            ["D6:1 A5:.5 F#5:.5 D5:1 F#5:1", "D6:4"]
+            melA6, endA,
+            melA6, ["C#6:.75 B5:.25 A5:1 G5:.5 F#5:.5 E5:1", "D5:1 F#5:1 D5:1 R:1"],
+            [
+              "B5:2 D6:1 B5:1",
+              "A5:2 F#5:2",
+              "G5:1 B5:1 D6:1 G5:1",
+              "F#5:1.5 E5:.5 D5:2",
+              "E5:1 G5:1 B5:2",
+              "A5:1 C#6:1 E5:2",
+              "D5:.75 F#5:.25 A5:1 D6:1 A5:1",
+              "E5:.75 E5:.25 A5:.75 A5:.25 C#6:1 R:1"
+            ],
+            melA6, endA,
+            [
+              "D6:.75 A5:.25 F#5:1 A5:1 D6:1",
+              "C#6:.75 A5:.25 E5:1 A5:1 C#6:1",
+              "D6:.5 A5:.5 F#5:.5 A5:.5 D6:1 A5:1",
+              "D6:4"
+            ]
           )
         };
       })(),
       (function () {
-        /* 44 bars: intro2 / theme8 / B8 / theme8 / bridge8 / theme8 / ending2
+        /* チップチューン: 矩形波のメロディ、三角波のベース、裏拍のハイハット。ハ長調
+           44 bars: intro2 / theme8 / B8 / theme8 / bridge8 / theme8 / ending2
            theme = 同じ作者のゲーム「スーパーランナー」ステージ1「はじまりの草原」のBGMをそのまま使用。B・bridge・ending は書き足し */
         var progT = ["C","Am","F","G","C","Am","G","C"];
         var theme = [
@@ -596,7 +591,8 @@
         return {
           id: "sougen", title: "そうげん ダッシュ", level: "★★☆ ちょいむず", bpm: 150,
           chorusBar: 18, finaleBar: 34,
-          style: { melWave: "square", melVol: 0.085, comp: "none", drums: "chip", bass: "chip" },
+          arr: "chip",
+          style: { melInst: "square", melVol: 0.06, tap: "chip" },
           laneSplit: [77, 79, 83], /* D5 E5 F5 | G5 | A5 B5 | C6 D6 E6 */
           prog: ["C","C"].concat(
             progT,
@@ -635,71 +631,64 @@
         };
       })(),
       (function () {
-        /* 50 bars: intro2 / A8 / B8 / chorus8 / break8 / chorus8 / last chorus8 */
-        var progA = ["Am","Am","F","G","Am","Am","F","G"];
-        var progB = ["F","G","Em","Am","Dm","F","G","G"];
-        var progC = ["C","G","Am","F","C","G","F","G"];
-        var progD = ["Am","F","C","G","Am","F","G","G"];
-        var progE = ["C","G","Am","F","F","G","C","C"];
-        var melA = [
-          "A4:.5 C5:.5 E5:1 A5:1 E5:1",
-          "A5:.5 G5:.5 E5:1 C5:2",
-          "F5:.5 A5:.5 C6:1 A5:1 F5:1",
-          "G5:1 D5:.5 D5:.5 B4:2",
-          "A4:.5 C5:.5 E5:1 A5:1 C6:1",
-          "B5:.5 A5:.5 G5:.5 E5:.5 A5:2",
-          "F5:.5 F5:.5 A5:1 C6:.5 A5:.5 F5:1",
-          "G5:.5 A5:.5 B5:1 D5:1 G5:1"
+        /* テクノ: イ短調、4つ打ち、裏拍のシンセベース、同じ音を刻むシンコペーションのリフ、やまびこ付き
+           50 bars: intro2 / riff8 / build8（3+3+2）/ chorus8 / break8（Am G F E）/ chorus8 / last chorus8 */
+        var riff1 = "A5:.5 A5:.5 R:.5 A5:.5 R:.5 C6:.5 A5:1";
+        var chorus6 = [
+          "C6:1 A5:.5 C6:1 A5:.5 F5:1",
+          "D6:1 B5:.5 D6:1 B5:.5 G5:1",
+          "E6:1 C6:.5 E6:1 C6:.5 A5:1",
+          "G5:.5 C6:.5 E6:1 C6:2",
+          "C6:1 A5:.5 C6:1 A5:.5 F5:1",
+          "D6:1 B5:.5 D6:1 B5:.5 G5:1",
+          "E6:.5 E6:.5 R:.5 B5:.5 R:.5 G#5:.5 B5:1"
         ];
-        var melB = [
-          "A5:1.5 F5:.5 C5:1 F5:1",
-          "B5:1.5 G5:.5 D5:1 G5:1",
-          "G5:.5 E5:.5 B4:1 E5:1 G5:1",
-          "A5:1 E5:.5 C5:.5 A4:2",
-          "D5:.5 F5:.5 A5:1 F5:.5 D5:.5 F5:1",
-          "F5:.5 A5:.5 C6:1 A5:1 C6:1",
-          "B5:.5 G5:.5 D5:.5 G5:.5 B5:1 D5:1",
-          "G5:.5 A5:.5 B5:.5 A5:.5 B5:1 R:1"
-        ];
-        var chorusHead = [
-          "C6:1 G5:.5 E5:.5 G5:1 C6:1",
-          "B5:1 G5:.5 D5:.5 G5:2",
-          "A5:.5 A5:.5 C6:1 A5:.5 E5:.5 A5:1",
-          "F5:.5 A5:.5 C6:1 A5:2"
-        ];
-        var chorusTail = [
-          "C6:1 G5:.5 E5:.5 G5:1 E5:1",
-          "D5:.5 G5:.5 B5:1 G5:.5 B5:.5 D5:1",
-          "A5:.5 F5:.5 C5:.5 F5:.5 A5:1 C6:1",
-          "B5:1 B5:.5 G5:.5 D5:1 G5:1"
-        ];
-        var melD = [
-          "E5:2 A5:2",
-          "F5:1 A5:1 C6:2",
-          "E5:1 G5:1 C6:1 G5:1",
-          "D5:2 B4:1 D5:1",
-          "E5:1 A5:1 C6:1 A5:1",
-          "A5:.5 F5:.5 C5:1 F5:1 A5:1",
-          "G5:.5 B5:.5 D5:.5 G5:.5 B5:1 G5:1",
-          "G5:.5 A5:.5 B5:.5 A5:.5 B5:.5 A5:.5 B5:1"
-        ];
-        var lastTail = [
-          "A5:.5 F5:.5 C5:.5 F5:.5 A5:1 C6:1",
-          "B5:.5 G5:.5 D5:.5 G5:.5 B5:1 D5:1",
-          "C6:.5 G5:.5 E5:.5 G5:.5 C6:1 G5:1",
-          "C6:4"
-        ];
+        var progC = ["F","G","Am","C","F","G","E","Am"];
         return {
           id: "superrunner", title: "スーパーランナー", level: "★★★ げきむず", bpm: 160,
-          chorusBar: 18, finaleBar: 42,
-          style: { melWave: "square", melVol: 0.085, comp: "stab", drums: "run", bass: "chip" },
-          prog: ["Am","Am"].concat(progA, progB, progC, progD, progC, progE),
+          chorusBar: 18, finaleBar: 42, arr: "techno",
+          style: { melInst: "lead", melVol: 0.09, echo: 0.3, tap: "electro" },
+          prog: ["Am","Am"].concat(
+            ["Am","Am","F","G","Am","Am","F","G"],
+            ["Dm","Dm","Am","Am","Dm","Dm","E","E"],
+            progC,
+            ["Am","G","F","E","Am","G","F","E"],
+            progC, progC
+          ),
           mel: [null, "A4:1 R:1 E5:1 R:1"].concat(
-            melA, melB,
-            chorusHead, chorusTail,
-            melD,
-            chorusHead, chorusTail,
-            chorusHead, lastTail
+            [
+              riff1,
+              "G5:.5 A5:.5 R:.5 E5:.5 R:1 E5:.5 G5:.5",
+              riff1,
+              "B5:.5 A5:.5 G5:1 D5:1 G5:1",
+              riff1,
+              "G5:.5 A5:.5 R:.5 C6:.5 R:1 E6:1",
+              "C6:.5 C6:.5 R:.5 A5:.5 R:.5 F5:.5 A5:1",
+              "B5:1 G5:.5 B5:.5 D6:1 R:1"
+            ],
+            [
+              "D5:1.5 F5:1.5 A5:1",
+              "D6:1.5 A5:1.5 F5:1",
+              "E5:1.5 A5:1.5 C6:1",
+              "E6:1.5 C6:1.5 A5:1",
+              "D5:1.5 F5:1.5 A5:1",
+              "F5:1.5 A5:1.5 D6:1",
+              "E5:.5 G#5:.5 B5:1 E5:.5 G#5:.5 B5:1",
+              "E6:1 B5:1 G#5:1 R:1"
+            ],
+            chorus6, ["A5:2 E5:1 A5:1"],
+            [
+              "A5:2 E5:2",
+              "G5:2 D5:2",
+              "F5:2 C5:2",
+              "E5:1 G#5:1 B5:2",
+              "A5:1 E5:1 A5:1 C6:1",
+              "G5:1 D5:1 G5:1 B5:1",
+              "F5:1 C5:1 F5:1 A5:1",
+              "E5:.5 G#5:.5 B5:.5 E6:.5 B5:.5 G#5:.5 E5:1"
+            ],
+            chorus6, ["A5:2 E5:1 A5:1"],
+            chorus6, ["A5:.5 C6:.5 E6:1 A5:2"]
           )
         };
       })()
@@ -720,7 +709,8 @@
         var beat = bar * 4;
         barStr.split(" ").forEach(function (tok) {
           var parts = tok.split(":");
-          var dur = parseFloat(parts[1]);
+          var fr = parts[1].split("/");
+          var dur = fr.length > 1 ? parseFloat(fr[0]) / parseFloat(fr[1]) : parseFloat(parts[1]);
           if (parts[0] !== "R") {
             var midi = noteToMidi(parts[0]);
             melody.push({ beat: beat, midi: midi, dur: dur });
@@ -734,13 +724,22 @@
       pitches.sort(function (a, b) { return a - b; });
       /* 4 lanes: low notes left, high notes right; each lane has its own colour */
       var sp = song.laneSplit;
-      /* no laneSplit: split the pitches so each lane gets a similar number of notes */
-      var autoLane = {}, seen = 0;
-      pitches.forEach(function (p) {
-        var cnt = notes.filter(function (n) { return n.midi === p; }).length;
-        autoLane[p] = Math.min(3, Math.floor((seen + cnt / 2) * 4 / notes.length));
-        seen += cnt;
-      });
+      /* no laneSplit: try every way to cut the pitches into 4 groups and keep the most even one */
+      var autoLane = {};
+      if (!sp) {
+        var P = pitches.length;
+        var cnt = pitches.map(function (p) { return notes.filter(function (n) { return n.midi === p; }).length; });
+        var bestCut = [0, 1, 2], bestGap = Infinity;
+        for (var a = 0; a < P - 3; a++) for (var b = a + 1; b < P - 2; b++) for (var c = b + 1; c < P - 1; c++) {
+          var l = [0, 0, 0, 0];
+          for (var q = 0; q < P; q++) l[(q > a ? 1 : 0) + (q > b ? 1 : 0) + (q > c ? 1 : 0)] += cnt[q];
+          var gap = Math.max.apply(null, l) - Math.min.apply(null, l);
+          if (gap < bestGap) { bestGap = gap; bestCut = [a, b, c]; }
+        }
+        pitches.forEach(function (p, q) {
+          autoLane[p] = (q > bestCut[0] ? 1 : 0) + (q > bestCut[1] ? 1 : 0) + (q > bestCut[2] ? 1 : 0);
+        });
+      }
       notes.forEach(function (n) {
         n.lane = sp
           ? (n.midi > sp[0] ? 1 : 0) + (n.midi > sp[1] ? 1 : 0) + (n.midi > sp[2] ? 1 : 0)
@@ -770,6 +769,7 @@
       chartNotes = curSong.notes;
       if (!curSong.events) curSong.events = buildMusic(curSong);
       musicEvents = curSong.events;
+      applySongFx();
     }
 
     /* ---------- custom file mode: state ---------- */
@@ -901,6 +901,7 @@
 
     /* ---------- audio engine ---------- */
     var actx = null, masterGain = null, musicGain = null, sfxGain = null, noiseBuf = null;
+    var melBus = null, echoSend = null, echoDelay = null; /* melody bus + optional echo (per song) */
     var soundOn = true;
 
     function initAudio() {
@@ -917,6 +918,14 @@
       masterGain.connect(limiter); limiter.connect(actx.destination);
       musicGain = actx.createGain(); musicGain.gain.value = 1; musicGain.connect(masterGain);
       sfxGain = actx.createGain(); sfxGain.gain.value = 1; sfxGain.connect(masterGain);
+      /* melody bus -> music, plus a feedback echo whose amount each song sets */
+      melBus = actx.createGain(); melBus.connect(musicGain);
+      echoSend = actx.createGain(); echoSend.gain.value = 0;
+      echoDelay = actx.createDelay(1.5);
+      var echoFb = actx.createGain(); echoFb.gain.value = 0.36;
+      melBus.connect(echoSend); echoSend.connect(echoDelay);
+      echoDelay.connect(echoFb); echoFb.connect(echoDelay); echoDelay.connect(musicGain);
+      applySongFx();
       var len = actx.sampleRate * 0.5;
       noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
       var d = noiseBuf.getChannelData(0);
@@ -932,11 +941,80 @@
       o.connect(g); g.connect(dest);
       o.start(t); o.stop(t + dur + 0.05);
     }
-    function melodyTone(freq, t, durBeats, boost) {
-      var dur = Math.max(0.22, durBeats * SPB * 0.92);
-      var st = curSong.style, k = boost || 1;
-      pluck(musicGain, freq, t, dur, st.melVol * k, st.melWave);
-      pluck(musicGain, freq / 2, t, dur, 0.05 * k, "sine");
+    /* held note: quick attack, stays at `peak` for `dur`, then releases */
+    function sustain(dest, type, freq, t, attack, peak, dur, release) {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = freq;
+      dur = Math.max(dur, attack + 0.01);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(peak, t + attack);
+      g.gain.setValueAtTime(peak, t + dur);
+      g.gain.linearRampToValueAtTime(0.0001, t + dur + release);
+      o.connect(g); g.connect(dest);
+      o.start(t); o.stop(t + dur + release + 0.03);
+    }
+    function lowpassTo(dest, q) {
+      var lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = q;
+      lp.connect(dest);
+      return lp;
+    }
+    /* melody instruments: each song uses a different one (style.melInst) */
+    var INST = {
+      /* soft plucked string */
+      pluck: function (dest, f, t, dur, vol) {
+        pluck(dest, f, t, dur, vol, "triangle");
+        pluck(dest, f / 2, t, dur, vol * 0.25, "sine");
+      },
+      /* music box: pure tone that rings on, with a bright metallic ping at the start */
+      musicbox: function (dest, f, t, dur, vol) {
+        pluck(dest, f, t, 1.5, vol, "sine");
+        pluck(dest, f * 3, t, 0.32, vol * 0.26, "sine");
+        pluck(dest, f * 5.4, t, 0.12, vol * 0.1, "sine");
+      },
+      /* marimba: short woody knock */
+      marimba: function (dest, f, t, dur, vol) {
+        pluck(dest, f, t, 0.45, vol, "sine");
+        pluck(dest, f * 4, t, 0.07, vol * 0.3, "sine");
+        pluck(dest, f * 2, t, 0.18, vol * 0.18, "triangle");
+      },
+      /* chiptune square wave: flat and blocky */
+      square: function (dest, f, t, dur, vol) {
+        sustain(dest, "square", f, t, 0.004, vol, dur * 0.8, dur * 0.2);
+      },
+      /* brass: two detuned saws through a filter that opens as the note speaks */
+      brass: function (dest, f, t, dur, vol) {
+        var lp = lowpassTo(dest, 1.2);
+        lp.frequency.setValueAtTime(f * 1.5, t);
+        lp.frequency.linearRampToValueAtTime(Math.min(f * 5, 6000), t + 0.05);
+        lp.frequency.linearRampToValueAtTime(Math.min(f * 3, 4500), t + Math.max(dur, 0.06));
+        sustain(lp, "sawtooth", f, t, 0.03, vol, dur, 0.06);
+        sustain(lp, "sawtooth", f * 1.004, t, 0.03, vol * 0.6, dur, 0.06);
+      },
+      /* synth lead: saw + sub square, resonant filter snapping shut */
+      lead: function (dest, f, t, dur, vol) {
+        var lp = lowpassTo(dest, 5);
+        lp.frequency.setValueAtTime(Math.min(f * 7, 9000), t);
+        lp.frequency.exponentialRampToValueAtTime(f * 2, t + 0.2);
+        sustain(lp, "sawtooth", f, t, 0.004, vol, dur, 0.05);
+        sustain(lp, "square", f / 2, t, 0.004, vol * 0.5, dur, 0.05);
+      }
+    };
+    function melodyTone(freq, t, durBeats) {
+      var st = curSong.style;
+      var dur = st.melInst === "pluck" ? Math.max(0.22, durBeats * SPB * 0.92) : Math.max(0.08, durBeats * SPB * 0.88);
+      INST[st.melInst](melBus, freq, t, dur, st.melVol);
+    }
+    /* per-song effect settings (echo amount, echo time locked to the tempo) */
+    function applySongFx() {
+      if (!actx || !curSong) return;
+      echoSend.gain.value = curSong.style.echo || 0;
+      echoDelay.delayTime.value = Math.min(1.4, SPB * 0.75);
+    }
+    function synthBass(midi, t, dur, vol) {
+      var lp = lowpassTo(musicGain, 3);
+      lp.frequency.setValueAtTime(900, t);
+      lp.frequency.exponentialRampToValueAtTime(240, t + dur);
+      sustain(lp, "sawtooth", midiHz(midi), t, 0.004, vol, dur, 0.03);
     }
     function bassTone(midi, t, durBeats, wave, vol) {
       var o = actx.createOscillator(), g = actx.createGain();
@@ -948,12 +1026,12 @@
       o.connect(g); g.connect(musicGain);
       o.start(t); o.stop(t + dur + 0.05);
     }
-    function kick(t) {
+    function kick(t, vol) {
       var o = actx.createOscillator(), g = actx.createGain();
       o.type = "sine";
       o.frequency.setValueAtTime(130, t);
       o.frequency.exponentialRampToValueAtTime(48, t + 0.1);
-      g.gain.setValueAtTime(0.22, t);
+      g.gain.setValueAtTime(vol || 0.22, t);
       g.gain.exponentialRampToValueAtTime(0.0008, t + 0.13);
       o.connect(g); g.connect(musicGain);
       o.start(t); o.stop(t + 0.16);
@@ -968,108 +1046,189 @@
       src.start(t); src.stop(t + dur + 0.02);
     }
 
+    /* ---------- accompaniments: one per genre (song.arr). Called once per bar. ----------
+       A = { bar, ch (chord), last (final bar), full (bar >= chorusBar), at(beatInBar, fn(audioTime)) } */
+    function strumAt(A, off) {
+      var ch = A.ch;
+      A.at(off, function (t) {
+        ch.tones.forEach(function (m, i) { pluck(musicGain, midiHz(m), t + i * 0.055, 0.5, 0.045, "triangle"); });
+      });
+    }
+    function crashAt(A, off, vol) {
+      A.at(off, function (t) { noiseHit(t, 0.45, vol, 5200, 0.5, "highpass"); });
+    }
+    var ARR = {
+      /* フォーク: strum on 1, fingerpick after, soft kick; shaker + rim from the chorus */
+      folk: function (A) {
+        var ch = A.ch;
+        A.at(0, function (t) { bassTone(ch.bass, t, A.last ? 4 : 2); });
+        if (!A.last) A.at(2, function (t) { bassTone(ch.bass + 7, t, 2); });
+        strumAt(A, 0);
+        A.at(1, function (t) { pluck(musicGain, midiHz(ch.tones[1]), t, 0.4, 0.038, "triangle"); });
+        A.at(2, function (t) { pluck(musicGain, midiHz(ch.tones[2]), t, 0.4, 0.038, "triangle"); });
+        A.at(3, function (t) { pluck(musicGain, midiHz(ch.tones[1]), t, 0.4, 0.034, "triangle"); });
+        A.at(0, function (t) { kick(t); });
+        A.at(2, function (t) { kick(t); });
+        if (A.full) {
+          [0.5, 1.5, 2.5, 3.5].forEach(function (off) {
+            A.at(off, function (t) { noiseHit(t, 0.06, 0.028, 6500, 0.7, "highpass"); });
+          });
+          [1, 3].forEach(function (off) {
+            A.at(off, function (t) { noiseHit(t, 0.05, 0.05, 1800, 2.5, "bandpass"); });
+          });
+        }
+      },
+      /* オルゴール: rolling music-box arpeggio over one long soft bass note; no drums at all */
+      musicbox: function (A) {
+        var ch = A.ch;
+        A.at(0, function (t) { bassTone(ch.bass + 12, t, 4, "sine", 0.11); });
+        if (A.last) {
+          A.at(0, function (t) {
+            ch.tones.forEach(function (m, i) { INST.musicbox(musicGain, midiHz(m + 12), t + i * 0.1, 1, 0.05); });
+          });
+          return;
+        }
+        [0, 2, 1, 2, 0, 2, 1, 2].forEach(function (ti, k) {
+          A.at(k * 0.5, function (t) { INST.musicbox(musicGain, midiHz(ch.tones[ti] + 12), t, 1, k % 2 ? 0.026 : 0.04); });
+        });
+        if (A.full) A.at(0, function (t) { INST.musicbox(musicGain, midiHz(ch.tones[0] + 24), t, 1, 0.03); });
+      },
+      /* スウィング: walking bass, ride cymbal in triplet swing, chord stabs on the swung offbeats */
+      swing: function (A) {
+        var ch = A.ch, T = 2 / 3;
+        if (A.last) {
+          A.at(0, function (t) { bassTone(ch.bass + 12, t, 4, "triangle", 0.2); kick(t, 0.16); });
+          strumAt(A, 0);
+          crashAt(A, 0, 0.035);
+          return;
+        }
+        (A.bar % 2 ? [12, 9, 7, 4] : [0, 4, 7, 9]).forEach(function (iv, k) {
+          A.at(k, function (t) { bassTone(ch.bass + iv, t, 0.9, "triangle", 0.2); });
+        });
+        [0, 1, 1 + T, 2, 3, 3 + T].forEach(function (off) {
+          A.at(off, function (t) { noiseHit(t, 0.07, off % 1 ? 0.018 : 0.03, 7500, 0.6, "highpass"); });
+        });
+        if (A.bar < 2) return;
+        [1, 3].forEach(function (off) {
+          A.at(off, function (t) { noiseHit(t, 0.05, 0.045, 1700, 2.2, "bandpass"); });
+        });
+        [1 + T, 3 + T].forEach(function (off) {
+          A.at(off, function (t) {
+            ch.tones.forEach(function (m) { pluck(musicGain, midiHz(m), t, 0.16, 0.034, "triangle"); });
+          });
+        });
+        A.at(0, function (t) { kick(t, 0.14); });
+        if (A.full) A.at(2 + T, function (t) { kick(t, 0.1); });
+      },
+      /* 行進曲: tuba oom-pah, brass offbeat chords, marching snare with rolls; the trio (bars 18-25) is gentle */
+      march: function (A) {
+        var ch = A.ch, trio = A.bar >= 18 && A.bar < 26;
+        function snare(off, vol) {
+          A.at(off, function (t) {
+            noiseHit(t, 0.08, vol, 2300, 0.8, "bandpass");
+            noiseHit(t, 0.05, vol * 0.5, 6000, 0.7, "highpass");
+          });
+        }
+        if (A.last) {
+          A.at(0, function (t) {
+            bassTone(ch.bass, t, 4, "triangle", 0.22); kick(t, 0.3);
+            ch.tones.forEach(function (m) { INST.brass(musicGain, midiHz(m), t, SPB * 3, 0.02); });
+          });
+          snare(0, 0.07); crashAt(A, 0, 0.05);
+          return;
+        }
+        if (A.bar < 2) {
+          /* drum roll-off before the band comes in */
+          [0, 1, 2, 2.5, 3].forEach(function (off) { snare(off, 0.055); });
+          if (A.bar === 1) [3.25, 3.5, 3.75].forEach(function (off) { snare(off, 0.03); });
+          return;
+        }
+        A.at(0, function (t) { bassTone(ch.bass, t, 0.7, "triangle", 0.24); kick(t, 0.26); });
+        A.at(2, function (t) { bassTone(ch.bass - 5, t, 0.7, "triangle", 0.24); kick(t, 0.2); });
+        [1, 3].forEach(function (off) {
+          A.at(off, function (t) {
+            ch.tones.forEach(function (m) { INST.brass(musicGain, midiHz(m), t, 0.14, trio ? 0.012 : 0.018); });
+          });
+        });
+        if (trio) {
+          [1, 3].forEach(function (off) {
+            A.at(off, function (t) { noiseHit(t, 0.04, 0.03, 1800, 2.5, "bandpass"); });
+          });
+        } else {
+          [0, 1, 2, 2.5, 3].forEach(function (off) { snare(off, off === 2.5 ? 0.035 : 0.055); });
+          if (A.bar % 4 === 1) [3.25, 3.5, 3.75].forEach(function (off) { snare(off, 0.03); });
+        }
+        if (A.bar === 2 || A.bar === 10 || A.bar === 26 || A.bar === 34) crashAt(A, 0, 0.05);
+      },
+      /* チップチューン: triangle bass hopping root / octave, hats on every offbeat, snare from the chorus */
+      chip: function (A) {
+        var ch = A.ch;
+        if (A.last) {
+          A.at(0, function (t) { bassTone(ch.bass, t, 4); kick(t); });
+          return;
+        }
+        [0, 1, 2, 3].forEach(function (k) {
+          A.at(k, function (t) { bassTone(ch.bass + (k % 2 ? 12 : 0), t, 0.8, "triangle", 0.15); });
+        });
+        [0.5, 1.5, 2.5, 3.5].forEach(function (off) {
+          A.at(off, function (t) { noiseHit(t, 0.06, 0.034, 6500, 0.7, "highpass"); });
+        });
+        A.at(0, function (t) { kick(t); });
+        A.at(2, function (t) { kick(t); });
+        if (A.full) [1, 3].forEach(function (off) {
+          A.at(off, function (t) { noiseHit(t, 0.08, 0.05, 1900, 1.1, "bandpass"); });
+        });
+      },
+      /* テクノ: four-on-the-floor kick, offbeat synth bass, claps, 3+3+2 chord stabs; bars 26-29 drop to a pad */
+      techno: function (A) {
+        var ch = A.ch, brk = A.bar >= 26 && A.bar < 34, quiet = A.bar >= 26 && A.bar < 30;
+        function hat(off, vol) { A.at(off, function (t) { noiseHit(t, 0.035, vol, 8000, 0.7, "highpass"); }); }
+        if (A.last) {
+          A.at(0, function (t) { kick(t, 0.25); synthBass(ch.bass + 12, t, SPB * 3, 0.11); });
+          crashAt(A, 0, 0.05);
+          return;
+        }
+        if (quiet) {
+          A.at(0, function (t) {
+            bassTone(ch.bass + 12, t, 4, "sine", 0.18);
+            ch.tones.forEach(function (m) { INST.brass(musicGain, midiHz(m), t, SPB * 3.8, 0.016); });
+          });
+          hat(1, 0.02); hat(3, 0.02);
+          return;
+        }
+        [0, 1, 2, 3].forEach(function (off) { A.at(off, function (t) { kick(t, 0.25); }); });
+        [0.5, 1.5, 2.5, 3.5].forEach(function (off) {
+          A.at(off, function (t) { synthBass(ch.bass + 12, t, SPB * 0.42, 0.11); });
+          hat(off, 0.04);
+        });
+        if (A.bar >= 2) [1, 3].forEach(function (off) {
+          A.at(off, function (t) { noiseHit(t, 0.11, 0.07, 1500, 1.0, "bandpass"); });
+        });
+        if (A.full && !brk) [0.25, 0.75, 1.25, 1.75, 2.25, 2.75, 3.25, 3.75].forEach(function (off) { hat(off, 0.016); });
+        [0, 1.5, 3].forEach(function (off) {
+          A.at(off, function (t) {
+            ch.tones.forEach(function (m) { pluck(musicGain, midiHz(m + 12), t, 0.12, 0.02, "sawtooth"); });
+          });
+        });
+        if (A.bar === 33) [2, 2.5, 3, 3.25, 3.5, 3.75].forEach(function (off) {
+          A.at(off, function (t) { noiseHit(t, 0.06, 0.05, 2300, 0.8, "bandpass"); });
+        });
+        if (A.bar === 18 || A.bar === 34 || A.bar === 42) crashAt(A, 0, 0.045);
+      }
+    };
+
     /* build a song's full music event list (once per song) */
     function buildMusic(song) {
-      var events = [], bars = song.prog.length, st = song.style;
-      function ev(beat, fn) { events.push({ beat: beat, fn: fn }); }
-      function strum(ch, b0) {
-        ev(b0, function (t) {
-          ch.tones.forEach(function (m, i) { pluck(musicGain, midiHz(m), t + i * 0.055, 0.5, 0.045, "triangle"); });
-        });
-      }
+      var events = [], bars = song.prog.length;
       song.prog.forEach(function (chName, bar) {
-        var ch = CHORDS[chName], b0 = bar * 4;
-        var lastBar = bar === bars - 1;
-        var full = bar >= song.chorusBar;
-        /* bass: root on 1, fifth on 3 */
-        if (st.bass === "chip" && !lastBar) {
-          /* chiptune bass: triangle wave, root / octave-up on alternate beats */
-          [0, 1, 2, 3].forEach(function (k) {
-            ev(b0 + k, function (t) { bassTone(ch.bass + (k % 2 ? 12 : 0), t, 0.8, "triangle", 0.15); });
-          });
-        } else {
-          ev(b0, function (t) { bassTone(ch.bass, t, lastBar ? 4 : 2); });
-          if (!lastBar) ev(b0 + 2, function (t) { bassTone(ch.bass + 7, t, 2); });
-        }
-
-        /* accompaniment */
-        if (st.comp === "none") {
-          /* chiptune: melody + bass + drums only */
-        } else if (st.comp === "arp") {
-          /* lullaby: rolling eighth-note arpeggio */
-          if (lastBar) strum(ch, b0);
-          else [0, 1, 2, 1, 0, 1, 2, 1].forEach(function (ti, k) {
-            ev(b0 + k * 0.5, function (t) { pluck(musicGain, midiHz(ch.tones[ti]), t, 0.6, 0.032, "triangle"); });
-          });
-        } else if (st.comp === "stab") {
-          /* strum on 1, short chord stabs on the offbeats */
-          strum(ch, b0);
-          if (!lastBar) [0.5, 1.5, 2.5, 3.5].forEach(function (off) {
-            ev(b0 + off, function (t) {
-              ch.tones.forEach(function (m) { pluck(musicGain, midiHz(m), t, 0.16, 0.024, "triangle"); });
-            });
-          });
-        } else {
-          /* pick: gentle strum on 1, fingerpick after */
-          strum(ch, b0);
-          ev(b0 + 1, function (t) { pluck(musicGain, midiHz(ch.tones[1]), t, 0.4, 0.038, "triangle"); });
-          ev(b0 + 2, function (t) { pluck(musicGain, midiHz(ch.tones[2]), t, 0.4, 0.038, "triangle"); });
-          ev(b0 + 3, function (t) { pluck(musicGain, midiHz(ch.tones[1]), t, 0.4, 0.034, "triangle"); });
-        }
-
-        /* rhythm section */
-        function shaker(offs, vol) {
-          offs.forEach(function (off) { ev(b0 + off, function (t) { noiseHit(t, 0.06, vol, 6500, 0.7, "highpass"); }); });
-        }
-        function rim(offs) {
-          offs.forEach(function (off) { ev(b0 + off, function (t) { noiseHit(t, 0.05, 0.05, 1800, 2.5, "bandpass"); }); });
-        }
-        if (st.drums === "soft") {
-          /* soft kick on 1 & 3; chorus onward: shaker offbeats + rim on 2 & 4 */
-          ev(b0, function (t) { kick(t); });
-          ev(b0 + 2, function (t) { kick(t); });
-          if (full) { shaker([0.5, 1.5, 2.5, 3.5], 0.028); rim([1, 3]); }
-        } else if (st.drums === "brush") {
-          /* no kick; a quiet brush on 2 & 4 once the song opens up */
-          if (full && !lastBar) shaker([1, 3], 0.02);
-        } else if (lastBar) {
-          ev(b0, function (t) { kick(t); });
-        } else if (st.drums === "bounce") {
-          ev(b0, function (t) { kick(t); });
-          ev(b0 + 2, function (t) { kick(t); });
-          if (bar >= 2) rim([1, 3]);
-          if (full) {
-            ev(b0 + 2.5, function (t) { kick(t); });
-            shaker([0.5, 1.5, 2.5, 3.5], 0.028);
-          }
-        } else if (st.drums === "march") {
-          [0, 1, 2, 3].forEach(function (off) { ev(b0 + off, function (t) { kick(t); }); });
-          if (bar >= 2) [1, 3].forEach(function (off) {
-            ev(b0 + off, function (t) { noiseHit(t, 0.09, 0.06, 1800, 1.2, "bandpass"); });
-          });
-          if (full) shaker([0.5, 1.5, 2.5, 3.5], 0.03);
-        } else if (st.drums === "chip") {
-          /* chiptune: hats on every offbeat, light kick on 1 & 3; a snare joins on 2 & 4 once it opens up */
-          shaker([0.5, 1.5, 2.5, 3.5], 0.034);
-          ev(b0, function (t) { kick(t); });
-          ev(b0 + 2, function (t) { kick(t); });
-          if (full) [1, 3].forEach(function (off) {
-            ev(b0 + off, function (t) { noiseHit(t, 0.08, 0.05, 1900, 1.1, "bandpass"); });
-          });
-        } else if (st.drums === "run") {
-          /* four on the floor, snare on 2 & 4, hats running from the top; an extra push kick in the chorus */
-          [0, 1, 2, 3].forEach(function (off) { ev(b0 + off, function (t) { kick(t); }); });
-          if (bar >= 2) {
-            [1, 3].forEach(function (off) {
-              ev(b0 + off, function (t) { noiseHit(t, 0.1, 0.065, 1900, 1.1, "bandpass"); });
-            });
-            shaker([0.5, 1.5, 2.5, 3.5], full ? 0.034 : 0.024);
-          }
-          if (full) ev(b0 + 3.5, function (t) { kick(t); });
-        }
+        var b0 = bar * 4;
+        ARR[song.arr]({
+          bar: bar, ch: CHORDS[chName], last: bar === bars - 1, full: bar >= song.chorusBar,
+          at: function (off, fn) { events.push({ beat: b0 + off, fn: fn }); }
+        });
       });
       song.melody.forEach(function (me) {
-        ev(me.beat, function (t) { melodyTone(midiHz(me.midi), t, me.dur); });
+        events.push({ beat: me.beat, fn: function (t) { melodyTone(midiHz(me.midi), t, me.dur); } });
       });
       events.sort(function (a, b) { return a.beat - b.beat; });
       return events;
@@ -1107,42 +1266,69 @@
     }
 
     /* ---------- SFX ---------- */
-    /* tap = drum. The song keeps playing by itself; every press answers with a drum sound.
-       inner lanes (1, 2): low "don"   outer lanes (0, 3): sharp "ka"   level: 1 = normal */
-    function sfxDrum(lane, level) {
-      if (!actx) return;
-      var t = actx.currentTime, o, g, src, f;
-      if (lane === 1 || lane === 2) {
-        o = actx.createOscillator(); g = actx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(lane === 1 ? 185 : 205, t);
-        o.frequency.exponentialRampToValueAtTime(62, t + 0.13);
-        g.gain.setValueAtTime(0.55 * level, t);
-        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
-        o.connect(g); g.connect(sfxGain);
-        o.start(t); o.stop(t + 0.27);
-        src = actx.createBufferSource(); src.buffer = noiseBuf;
-        f = actx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
-        g = actx.createGain();
-        g.gain.setValueAtTime(0.16 * level, t);
-        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.05);
-        src.connect(f); f.connect(g); g.connect(sfxGain);
-        src.start(t); src.stop(t + 0.07);
-      } else {
-        src = actx.createBufferSource(); src.buffer = noiseBuf;
-        f = actx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = lane === 0 ? 2300 : 2900; f.Q.value = 3.2;
-        g = actx.createGain();
-        g.gain.setValueAtTime(0.5 * level, t);
-        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.075);
-        src.connect(f); f.connect(g); g.connect(sfxGain);
-        src.start(t); src.stop(t + 0.09);
-        o = actx.createOscillator(); g = actx.createGain();
-        o.type = "triangle"; o.frequency.value = lane === 0 ? 820 : 980;
-        g.gain.setValueAtTime(0.12 * level, t);
-        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.04);
-        o.connect(g); g.connect(sfxGain);
-        o.start(t); o.stop(t + 0.06);
+    /* tap sounds. The song keeps playing by itself; every press answers with a sound from the song's own kit
+       (style.tap), so the songs also feel different under the fingers. lo = inner lanes (1, 2), hi = outer lanes (0, 3). */
+    function tapTone(type, f0, f1, dur, vol) {
+      var t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t);
+      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g); g.connect(sfxGain);
+      o.start(t); o.stop(t + dur + 0.03);
+    }
+    function tapNoise(ftype, freq, q, dur, vol) {
+      var t = actx.currentTime;
+      var src = actx.createBufferSource(); src.buffer = noiseBuf;
+      var f = actx.createBiquadFilter(); f.type = ftype; f.frequency.value = freq; f.Q.value = q;
+      var g = actx.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      src.connect(f); f.connect(g); g.connect(sfxGain);
+      src.start(t); src.stop(t + dur + 0.02);
+    }
+    var TAP_KITS = {
+      /* 太鼓（曲ファイルで遊ぶとき）: ドン / カッ */
+      taiko: function (lo, k) {
+        if (lo) { tapTone("sine", 195 * k, 62, 0.24, 0.42); tapNoise("lowpass", 900, 0.8, 0.05, 0.13); }
+        else { tapNoise("bandpass", 2600 * k, 3.2, 0.075, 0.38); tapTone("triangle", 900 * k, 900 * k, 0.04, 0.09); }
+      },
+      /* 木のブロック: コッ / カッ */
+      wood: function (lo, k) {
+        if (lo) { tapTone("sine", 520 * k, 500 * k, 0.08, 0.3); tapTone("triangle", 1040 * k, 1040 * k, 0.03, 0.07); }
+        else { tapTone("sine", 880 * k, 860 * k, 0.07, 0.26); tapTone("triangle", 1760 * k, 1760 * k, 0.03, 0.06); }
+      },
+      /* 小さなベル（曲の音階に合う高さ） */
+      chime: function (lo, k, lane) {
+        var f = [1046.5, 1396.9, 1760, 2093][lane];
+        tapTone("sine", f, f, 0.5, 0.13); tapTone("sine", f * 3, f * 3, 0.1, 0.03);
+      },
+      /* ブラシのスネアと指ぱっちん */
+      brush: function (lo, k) {
+        if (lo) { tapNoise("bandpass", 900 * k, 0.8, 0.1, 0.3); tapTone("sine", 160, 90, 0.08, 0.14); }
+        else { tapNoise("bandpass", 2400 * k, 6, 0.045, 0.42); tapNoise("highpass", 7000, 0.7, 0.03, 0.09); }
+      },
+      /* 鼓笛隊: 大太鼓 / 小太鼓 */
+      band: function (lo, k) {
+        if (lo) { tapTone("sine", 120 * k, 45, 0.3, 0.5); tapNoise("lowpass", 500, 0.8, 0.04, 0.1); }
+        else { tapNoise("bandpass", 2100 * k, 0.9, 0.11, 0.34); tapNoise("highpass", 6000, 0.7, 0.06, 0.11); tapTone("triangle", 190, 170, 0.06, 0.12); }
+      },
+      /* ゲーム機のピコ音 */
+      chip: function (lo, k) {
+        if (lo) tapTone("square", 440 * k, 110 * k, 0.09, 0.12);
+        else tapTone("square", 1320 * k, 1760 * k, 0.06, 0.085);
+      },
+      /* 電子ドラム: 重いキック / クラップ */
+      electro: function (lo, k) {
+        if (lo) { tapTone("sine", 150 * k, 40, 0.2, 0.5); tapNoise("highpass", 4000, 0.7, 0.012, 0.08); }
+        else { tapNoise("bandpass", 1300 * k, 1.2, 0.12, 0.32); tapNoise("highpass", 9000, 0.7, 0.03, 0.1); }
       }
+    };
+    function sfxDrum(lane) {
+      if (!actx) return;
+      var kit = gameMode === "custom" || !curSong ? "taiko" : curSong.style.tap;
+      /* the two lanes of a pair differ slightly in pitch so left and right are distinguishable */
+      TAP_KITS[kit](lane === 1 || lane === 2, lane === 2 || lane === 3 ? 1.12 : 1, lane);
     }
     /* PERFECT: a short unpitched shimmer on top of the drum (no pitch, so it never clashes with the song) */
     function sfxSparkle() {
@@ -1603,7 +1789,7 @@
       if (state !== "playing") return;
       pressFx(lane);
       beamFx(lane);
-      sfxDrum(lane, 1);
+      sfxDrum(lane);
       var t = songTime();
       var best = null, bd = Infinity;
       for (var i = 0; i < chart.length; i++) {
