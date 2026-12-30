@@ -27,7 +27,11 @@
         --panel-line:rgba(255,214,140,.35);
       }
       *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-      html,body{ height:100%; }
+      /* 連打・長押しで文字や画像が選択状態にならないようにする */
+      html,body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+      input,textarea{ -webkit-user-select:text; user-select:text; }
+      /* ダブルタップ・ピンチによる拡大を禁止 (iOS は viewport の user-scalable=no を無視するため) */
+      html,body{ height:100%; touch-action:pan-x pan-y; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
       body{
         margin:0; overflow:hidden;
         font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
@@ -1354,7 +1358,20 @@
         if (!e.repeat) hit(KEYMAP[e.code]);
       }
     });
-    document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+    /* 拡大の抑止: ピンチ (iOS の gesture* / 2本指 touchmove)、ダブルタップ、Ctrl+ホイール */
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (type) {
+      document.addEventListener(type, function (e) { e.preventDefault(); }, { passive: false });
+    });
+    document.addEventListener("touchmove", function (e) {
+      if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive: false });
+    /* 選択・長押しメニューの抑止 (入力欄は除く) */
+    function isEditable(t) { return !!(t && t.closest && t.closest("input,textarea,[contenteditable]")); }
+    document.addEventListener("selectstart", function (e) { if (!isEditable(e.target)) e.preventDefault(); });
+    document.addEventListener("contextmenu", function (e) { if (!isEditable(e.target)) e.preventDefault(); });
+    document.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    document.addEventListener("wheel", function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 
     /* ---------- file picking & analysis ---------- */
     function fmtDur(sec) { var m = Math.floor(sec / 60), s = Math.floor(sec % 60); return m + ":" + (s < 10 ? "0" : "") + s; }
