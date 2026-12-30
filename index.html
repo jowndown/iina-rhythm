@@ -305,7 +305,7 @@
             <div class="songList" id="songList" role="radiogroup" aria-label="曲をえらぶ"></div>
             <div class="speedRow" id="speedRow" role="radiogroup" aria-label="ノーツの はやさ"><span class="speedLabel">ノーツの はやさ</span></div>
             <button class="bigBtn" id="btnStart" type="button">▶ この曲で遊ぶ</button>
-            <p class="note-line" style="margin-top:8px">内蔵のオリジナル曲から えらべます（どれも 約75〜80秒）<br>画面に ふれると、えらんだ曲が BGM で ながれます</p>
+            <p class="note-line" style="margin-top:8px">内蔵のオリジナル曲から えらべます（どれも 約70〜80秒）<br>画面に ふれると、えらんだ曲が BGM で ながれます</p>
             <div class="modeDivider">または</div>
             <input type="file" id="fileInput" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.flac" class="hidden" />
             <button class="fileBtn" id="btnPickFile" type="button">♪ 曲ファイルを選んで遊ぶ</button>
@@ -377,7 +377,8 @@
                    メロディの音がそのまま譜面のノーツになる
        chorusBar : この小節からリズム隊がにぎやかになる
        finaleBar : この小節でなかまが全員そろう
-       style     : melWave/melVol = メロディの音色, comp = pick|arp|stab（伴奏）, drums = soft|brush|bounce|march
+       style     : melWave/melVol = メロディの音色, comp = pick|arp|stab|none（伴奏）, drums = soft|brush|bounce|march|run|chip,
+                   bass = chip（省略可。ピコピコ系：三角波で1拍ごとにルートとオクターブ上を交互に刻む）
        laneSplit : 省略可。レーン分けの音高しきい値（省略時はノーツ数が均等になるよう自動で4分割） */
     var SONGS = [
       {
@@ -575,6 +576,130 @@
             melA,
             melC, ["A5:.5 B5:.5 C#6:1 A5:1 C#6:1"],
             ["D6:1 A5:.5 F#5:.5 D5:1 F#5:1", "D6:4"]
+          )
+        };
+      })(),
+      (function () {
+        /* 44 bars: intro2 / theme8 / B8 / theme8 / bridge8 / theme8 / ending2
+           theme = 同じ作者のゲーム「スーパーランナー」ステージ1「はじまりの草原」のBGMをそのまま使用。B・bridge・ending は書き足し */
+        var progT = ["C","Am","F","G","C","Am","G","C"];
+        var theme = [
+          "E5:.5 G5:.5 C6:1 G5:.5 E5:.5 G5:1",
+          "A5:.5 C6:.5 E6:1 C6:.5 A5:.5 C6:1",
+          "A5:1 F5:.5 A5:.5 C6:1 A5:1",
+          "B5:.5 A5:.5 G5:1 D5:1 G5:1",
+          "E5:.5 G5:.5 C6:1 E6:1 D6:.5 C6:.5",
+          "A5:1 C6:.5 A5:.5 E5:1 R:1",
+          "F5:.5 A5:.5 C6:1 B5:.5 D6:.5 G5:1",
+          "C6:1.5 G5:.5 C6:1 R:1"
+        ];
+        return {
+          id: "sougen", title: "そうげん ダッシュ", level: "★★☆ ちょいむず", bpm: 150,
+          chorusBar: 18, finaleBar: 34,
+          style: { melWave: "square", melVol: 0.085, comp: "none", drums: "chip", bass: "chip" },
+          laneSplit: [77, 79, 83], /* D5 E5 F5 | G5 | A5 B5 | C6 D6 E6 */
+          prog: ["C","C"].concat(
+            progT,
+            ["Am","F","C","G","Am","F","G","G"],
+            progT,
+            ["F","G","Em","Am","F","G","C","C"],
+            progT,
+            ["C","C"]
+          ),
+          mel: [null, "E5:1 R:1 G5:1 R:1"].concat(
+            theme,
+            [
+              "A5:1 E5:.5 A5:.5 C6:1 A5:1",
+              "F5:.5 A5:.5 C6:1 A5:.5 F5:.5 A5:1",
+              "G5:1 E5:.5 G5:.5 C6:1 E6:1",
+              "D6:1 B5:.5 G5:.5 D5:2",
+              "A5:.5 C6:.5 E6:1 C6:.5 A5:.5 E5:1",
+              "F5:1 A5:.5 C6:.5 F5:1 A5:1",
+              "G5:.5 B5:.5 D6:1 B5:.5 G5:.5 B5:1",
+              "D6:1 B5:1 G5:1 R:1"
+            ],
+            theme,
+            [
+              "C6:1.5 A5:.5 F5:2",
+              "D6:1.5 B5:.5 G5:2",
+              "E6:1 B5:.5 G5:.5 E5:1 G5:1",
+              "A5:1 C6:1 E6:2",
+              "F5:.5 A5:.5 C6:.5 A5:.5 F5:1 A5:1",
+              "G5:.5 B5:.5 D6:.5 B5:.5 G5:1 D6:1",
+              "E6:1 C6:.5 G5:.5 E5:1 G5:1",
+              "C6:2 G5:1 R:1"
+            ],
+            theme,
+            ["E5:.5 G5:.5 C6:1 E6:1 C6:1", "C6:4"]
+          )
+        };
+      })(),
+      (function () {
+        /* 50 bars: intro2 / A8 / B8 / chorus8 / break8 / chorus8 / last chorus8 */
+        var progA = ["Am","Am","F","G","Am","Am","F","G"];
+        var progB = ["F","G","Em","Am","Dm","F","G","G"];
+        var progC = ["C","G","Am","F","C","G","F","G"];
+        var progD = ["Am","F","C","G","Am","F","G","G"];
+        var progE = ["C","G","Am","F","F","G","C","C"];
+        var melA = [
+          "A4:.5 C5:.5 E5:1 A5:1 E5:1",
+          "A5:.5 G5:.5 E5:1 C5:2",
+          "F5:.5 A5:.5 C6:1 A5:1 F5:1",
+          "G5:1 D5:.5 D5:.5 B4:2",
+          "A4:.5 C5:.5 E5:1 A5:1 C6:1",
+          "B5:.5 A5:.5 G5:.5 E5:.5 A5:2",
+          "F5:.5 F5:.5 A5:1 C6:.5 A5:.5 F5:1",
+          "G5:.5 A5:.5 B5:1 D5:1 G5:1"
+        ];
+        var melB = [
+          "A5:1.5 F5:.5 C5:1 F5:1",
+          "B5:1.5 G5:.5 D5:1 G5:1",
+          "G5:.5 E5:.5 B4:1 E5:1 G5:1",
+          "A5:1 E5:.5 C5:.5 A4:2",
+          "D5:.5 F5:.5 A5:1 F5:.5 D5:.5 F5:1",
+          "F5:.5 A5:.5 C6:1 A5:1 C6:1",
+          "B5:.5 G5:.5 D5:.5 G5:.5 B5:1 D5:1",
+          "G5:.5 A5:.5 B5:.5 A5:.5 B5:1 R:1"
+        ];
+        var chorusHead = [
+          "C6:1 G5:.5 E5:.5 G5:1 C6:1",
+          "B5:1 G5:.5 D5:.5 G5:2",
+          "A5:.5 A5:.5 C6:1 A5:.5 E5:.5 A5:1",
+          "F5:.5 A5:.5 C6:1 A5:2"
+        ];
+        var chorusTail = [
+          "C6:1 G5:.5 E5:.5 G5:1 E5:1",
+          "D5:.5 G5:.5 B5:1 G5:.5 B5:.5 D5:1",
+          "A5:.5 F5:.5 C5:.5 F5:.5 A5:1 C6:1",
+          "B5:1 B5:.5 G5:.5 D5:1 G5:1"
+        ];
+        var melD = [
+          "E5:2 A5:2",
+          "F5:1 A5:1 C6:2",
+          "E5:1 G5:1 C6:1 G5:1",
+          "D5:2 B4:1 D5:1",
+          "E5:1 A5:1 C6:1 A5:1",
+          "A5:.5 F5:.5 C5:1 F5:1 A5:1",
+          "G5:.5 B5:.5 D5:.5 G5:.5 B5:1 G5:1",
+          "G5:.5 A5:.5 B5:.5 A5:.5 B5:.5 A5:.5 B5:1"
+        ];
+        var lastTail = [
+          "A5:.5 F5:.5 C5:.5 F5:.5 A5:1 C6:1",
+          "B5:.5 G5:.5 D5:.5 G5:.5 B5:1 D5:1",
+          "C6:.5 G5:.5 E5:.5 G5:.5 C6:1 G5:1",
+          "C6:4"
+        ];
+        return {
+          id: "superrunner", title: "スーパーランナー", level: "★★★ げきむず", bpm: 160,
+          chorusBar: 18, finaleBar: 42,
+          style: { melWave: "square", melVol: 0.085, comp: "stab", drums: "run", bass: "chip" },
+          prog: ["Am","Am"].concat(progA, progB, progC, progD, progC, progE),
+          mel: [null, "A4:1 R:1 E5:1 R:1"].concat(
+            melA, melB,
+            chorusHead, chorusTail,
+            melD,
+            chorusHead, chorusTail,
+            chorusHead, lastTail
           )
         };
       })()
@@ -813,12 +938,12 @@
       pluck(musicGain, freq, t, dur, st.melVol * k, st.melWave);
       pluck(musicGain, freq / 2, t, dur, 0.05 * k, "sine");
     }
-    function bassTone(midi, t, durBeats) {
+    function bassTone(midi, t, durBeats, wave, vol) {
       var o = actx.createOscillator(), g = actx.createGain();
-      o.type = "sine"; o.frequency.value = midiHz(midi);
+      o.type = wave || "sine"; o.frequency.value = midiHz(midi);
       var dur = durBeats * SPB * 0.95;
       g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.17, t + 0.02);
+      g.gain.linearRampToValueAtTime(vol || 0.17, t + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
       o.connect(g); g.connect(musicGain);
       o.start(t); o.stop(t + dur + 0.05);
@@ -857,11 +982,20 @@
         var lastBar = bar === bars - 1;
         var full = bar >= song.chorusBar;
         /* bass: root on 1, fifth on 3 */
-        ev(b0, function (t) { bassTone(ch.bass, t, lastBar ? 4 : 2); });
-        if (!lastBar) ev(b0 + 2, function (t) { bassTone(ch.bass + 7, t, 2); });
+        if (st.bass === "chip" && !lastBar) {
+          /* chiptune bass: triangle wave, root / octave-up on alternate beats */
+          [0, 1, 2, 3].forEach(function (k) {
+            ev(b0 + k, function (t) { bassTone(ch.bass + (k % 2 ? 12 : 0), t, 0.8, "triangle", 0.15); });
+          });
+        } else {
+          ev(b0, function (t) { bassTone(ch.bass, t, lastBar ? 4 : 2); });
+          if (!lastBar) ev(b0 + 2, function (t) { bassTone(ch.bass + 7, t, 2); });
+        }
 
         /* accompaniment */
-        if (st.comp === "arp") {
+        if (st.comp === "none") {
+          /* chiptune: melody + bass + drums only */
+        } else if (st.comp === "arp") {
           /* lullaby: rolling eighth-note arpeggio */
           if (lastBar) strum(ch, b0);
           else [0, 1, 2, 1, 0, 1, 2, 1].forEach(function (ti, k) {
@@ -914,6 +1048,24 @@
             ev(b0 + off, function (t) { noiseHit(t, 0.09, 0.06, 1800, 1.2, "bandpass"); });
           });
           if (full) shaker([0.5, 1.5, 2.5, 3.5], 0.03);
+        } else if (st.drums === "chip") {
+          /* chiptune: hats on every offbeat, light kick on 1 & 3; a snare joins on 2 & 4 once it opens up */
+          shaker([0.5, 1.5, 2.5, 3.5], 0.034);
+          ev(b0, function (t) { kick(t); });
+          ev(b0 + 2, function (t) { kick(t); });
+          if (full) [1, 3].forEach(function (off) {
+            ev(b0 + off, function (t) { noiseHit(t, 0.08, 0.05, 1900, 1.1, "bandpass"); });
+          });
+        } else if (st.drums === "run") {
+          /* four on the floor, snare on 2 & 4, hats running from the top; an extra push kick in the chorus */
+          [0, 1, 2, 3].forEach(function (off) { ev(b0 + off, function (t) { kick(t); }); });
+          if (bar >= 2) {
+            [1, 3].forEach(function (off) {
+              ev(b0 + off, function (t) { noiseHit(t, 0.1, 0.065, 1900, 1.1, "bandpass"); });
+            });
+            shaker([0.5, 1.5, 2.5, 3.5], full ? 0.034 : 0.024);
+          }
+          if (full) ev(b0 + 3.5, function (t) { kick(t); });
         }
       });
       /* melody events are tagged: during play the player's taps sound the melody instead (keysounds) */
